@@ -1,0 +1,11 @@
+mysql_user = "changeme"
+mysql_pass = "changeme"
+mysql_host = "127.0.0.1"
+mysql_db = "elsworth"
+api_key = "changeme"
+
+
+registration_enabled = True
+
+# do not leave this as true in production, this will make the server insecure
+debug_mode = False

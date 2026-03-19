@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <link href="static/main.css" rel="stylesheet">
+        <link href="static/fontawesome/css/all.css" rel="stylesheet">
+    </head>
+    <script>
+        function copy() {
+        var copyText = document.getElementById("the_command");
+
+        copyText.classList.remove("click-to-reveal")
+        navigator.clipboard.writeText("{{ code_roblox }}");
+        } 
+    </script>
+    <body>
+        <div class="main">
+            <div class="wrapper">
+                <div class="tiny-container">
+                    <div class="form-topper blue-background tiny-container form-padding">
+                        <div class="icon-container">
+                            <i class="fa-solid fa-key icon"></i>
+                        </div>
+                        <div class="topper-text">
+                            Link your accounts
+                        </div>
+                    </div>
+                    {% if warn %}
+                    <div class="dark-red-background text-segment form-padding">
+                        {{ warn }}
+                    </div>
+                    {% endif %}
+                    <div class="darkish-background text-large text-segment form-padding">
+                        Link your Roblox account (required)
+                    </div>
+                    <div class="dark-background text-segment form-padding">
+                        Before you can proceed, you need to link your roblox account. This is used for access control purposes, you will not be able to enter the event server or interact with the controls unless your account is linked and you are on-shift.
+                        To link your account, please join your Elsworth Generating Station private server and type the command below into the chat. When you are done, refresh this page.
+                    </div>
+                    <div class="dark-red-background text-segment form-padding">
+                        Do not share this code with anyone!
+                    </div>
+                    <div class="content-segment">
+                        <div class="form-padding textbox form-textbox">
+                            <div class="form-label-text">Click to copy and reveal</div>
+                            <div class="textboxbox click-to-reveal" id="the_command" onclick="copy()">
+                                {{ code_roblox }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-segment round-bottom dark-background flexbox form-padding">
+                        <div class="form-filler"></div>
+                    </div>
+                </div>
+            </div>
+        </div>	
+    </body>
+</html>

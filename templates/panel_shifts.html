@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <link href="static/main.css" rel="stylesheet">
+        <link href="static/fontawesome/css/all.css" rel="stylesheet">
+    </head>
+    <div class="background-image" style="--bg: url('/static/default.png'); --blur: 3px; --hue: 0deg;"></div>
+    <body>
+        <div class="main">
+            <div class="wrapper">
+                <div class="page-width">
+                    <div class="main-container-topper">
+                        <div style="margin-left: 2em;align-content: center;display: flex;user-select: none;">
+                            <span style="color: rgba(255,255,255,.93);font-size: 1rem;">Shifts (all dates in local time)</span>
+                        </div>
+                    </div>
+                    <div class="big-panels-container">
+                        {% for shift in shifts %}
+                        <div>
+                            <div class="big-panel-topper" style="background:#2C3130;">
+                                <div class="big-panel-htext-container">
+                                    <div class="big-panel-htext">
+                                        Shift {{ shift[0] }}
+                                    </div>
+                                </div>
+                                {#
+                                <div class="big-panel-htext-container" style="background-color: #EB4B5E;padding: 12px 10px;transform: skew(-35deg) translatex(-60px);">
+                                    <div class="big-panel-htext" style="margin-left:20px;">
+                                        Full
+                                    </div>
+                                </div>
+                                #}
+                                <div class="big-panel-htext-container" style="background-color: #1E1E1E;padding: 12px 10px;transform: skew(-35deg) translatex(-60px);">
+                                    <div class="big-panel-htext" style="margin-left:20px; color:rgba(255, 255, 255, 0.8);" id="timestamp:{{ shift[0] }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="big-panel-content">
+                                <div class="shift-panels-container">
+                                    {% for role in roles %}
+                                        <div id="{{ shift[0] }}|{{ role[3] }}">
+                                            <div class="panel-slim-main-container-topper"> 
+                                                <div class="panel-slim-main-container-topper-text">
+                                                    {{ role[0] }}
+                                                    {% if role[2] %} 
+                                                        ({{ role[1] }})
+                                                    {% endif %}
+                                                    
+                                                </div>
+                                            </div>
+                                            <div class="panel-slim-main-container"> 
+                                                <div class="user-card transition-effect hover-effect" style="--color: #455350;" onclick="sign_up({{ shift[0] }}, {{ role[3] }})">
+                                                    <div class="user-card-text transition-effect" style="--text-color: rgba(255, 255, 255, 0.8);">
+                                                        <div>Nobody here!</div><div>(Click to sign up?)</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>	
+    </body>
+    <script>
+        shift_times = JSON.parse('{{ shift_times }}')
+        function getTimestamp (timestamp_start, timestamp_end) {
+            const pad = (n,s=2) => (`${new Array(s).fill(0)}${n}`).slice(-s);
+            const d = new Date(timestamp_start*1000);
+            const d2 = new Date(timestamp_end*1000);
+  
+            return `${pad(d.getFullYear(),4)}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d2.getHours())}:${pad(d2.getMinutes())}`;
+        }
+
+        async function sign_up (shift_id, role_id) {
+            const params = new URLSearchParams()
+            params.append("shift_id", shift_id)
+            params.append("role_id", role_id)
+            const response = await fetch(`https://elsworthevent.obamacode.net/shift_signup?${params}`).then(response => response.text());
+            if (response == "error: taken"){
+                alert("That role is already taken for this shift!")
+            } else if (response == "error: exception") {
+                alert("An error occurred, please report this!")
+            } else if (response == "error: multiple") {
+                alert("You're already on this shift!")
+            }
+            // update again
+            get_users()
+        }
+
+        for (var i = 0; i < shift_times.length; i++){
+            var shift = shift_times[i];
+            document.getElementById("timestamp:" + shift[0]).textContent = getTimestamp(shift[1], shift[2]);
+        }
+        
+        async function get_users() {
+            const json = await fetch("https://elsworthevent.obamacode.net/get_shift_users?shift_id=all").then(response => response.json());
+            var yes = document.getElementsByClassName("shift-panels-container");
+            for(var i = 0; i < yes.length; i++)
+            {
+                var card_container = yes[i];
+                var children = card_container.children;
+                for (var i2 = 0; i2 < children.length; i2++) {
+                    var card = children[i2];
+                    var set = false;
+                    for (var a = 0; a < json.length; a++){
+                        var user = json[a];
+                        if (card.id == (user[3] + "|" + user[0])) {
+                            card.children[1].children[0].style = "--color: #18FFB1;";
+                            card.children[1].children[0].children[0].style = "--text-color: rgba(0, 0, 0, 0.8);";
+                            card.children[1].children[0].children[0].children[0].textContent = user[1]
+                            card.children[1].children[0].children[0].children[1].textContent = "(" + user[2] + ")";
+                            set = true;
+                            break;
+                        }
+                    }
+                    if (set == false) {
+                            card.children[1].children[0].style = "--color: #455350;";
+                            card.children[1].children[0].children[0].style = "--text-color: rgba(255, 255, 255, 0.8);";
+                            card.children[1].children[0].children[0].children[0].textContent = "Nobody here!"
+                            card.children[1].children[0].children[0].children[1].textContent = "(Click to sign up?)"
+                        }
+                }
+            }
+        }
+        get_users()
+
+    </script>
+</html>

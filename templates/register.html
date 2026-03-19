@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <link href="static/main.css" rel="stylesheet">
+        <link href="static/fontawesome/css/all.css" rel="stylesheet">
+    </head>
+    <body>
+        <div class="main">
+            <div class="wrapper">
+                <div class="tiny-container">
+                    <div class="form-topper green-background tiny-container form-padding">
+                        <div class="icon-container">
+                            <i class="fa-solid fa-key icon"></i>
+                        </div>
+                        <div class="topper-text">
+                            Create an account
+                        </div>
+                    </div>
+                    {% if warn %}
+                    <div class="dark-red-background text-segment form-padding">
+                        {{ warn }}
+                    </div>
+                    {% endif %}
+                    <form action="/register" method="post">
+                        <div class="content-segment">
+                            <div class="form-padding textbox form-textbox">
+                                <div class="form-label-text">Username</div>
+                                <input
+                                    type="text"
+                                    placeholder="Username"
+                                    name="username"
+                                />
+                                <div class="form-label-text">Password</div>
+                                <input
+                                    type="password"
+                                    placeholder="Password"
+                                    name="password"
+                                />
+                            </div>
+                        </div>
+                        <div class="content-segment round-bottom dark-background flexbox form-padding">
+                            <div class="form-filler"></div>
+                            <button class="solid-button form-buttons" type="submit">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>	
+    </body>
+</html>
